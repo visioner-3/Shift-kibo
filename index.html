@@ -233,7 +233,7 @@ const label = p => {
 let storageOK = true, S;
 const fresh = () => ({entries:{}, period:upcoming(), greet:'お疲れ様です', head:TOKEN+'シフト希望です', close:'お願いします', hist:[], time:{s:'18:00'}});
 try { S = {...fresh(), ...JSON.parse(localStorage.getItem(KEY)||'{}')}; } catch { S = fresh(); }
-if (S.period.end < today()) S.period = upcoming();
+const toNext = () => { if (S.period.mode!=='c' || S.period.start<=today()) S.period = upcoming(); }; /* 開くたびに次の提出分を表示（始まる前の「期間を指定」は残す） */ toNext(); let openedOn = today();
 let view = parts(S.period.start).slice(0,2), pick = new Set(), step = '', early = false, undo = null, timer;
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); storageOK = true; } catch { storageOK = false; } };
 
@@ -445,7 +445,7 @@ $('hist').onclick = ev => {
 $('openHist').onclick = () => { drawHist(); $('histDlg').showModal(); };
 document.querySelectorAll('dialog').forEach(d => d.onclick = ev => { if (ev.target===d || ev.target.closest('[data-close]')) d.close(); });
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('close', () => document.body.append($('toast'))));
-addEventListener('resize', () => ['greet','head','close'].forEach(i => grow($(i))));
+document.addEventListener('visibilitychange', () => { if (document.hidden || openedOn===today()) return; openedOn = today(); document.querySelectorAll('dialog[open]').forEach(d => d.close()); toNext(); view = parts(S.period.start).slice(0,2); pick.clear(); draw(); }); /* 開いたままのタブに別の日に戻ったとき */ addEventListener('resize', () => ['greet','head','close'].forEach(i => grow($(i))));
 
 draw();
 }
