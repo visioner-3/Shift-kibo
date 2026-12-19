@@ -28,7 +28,7 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 h1{font-size:18px;font-weight:800;margin:0}
 .top button{height:44px;padding:0 14px;margin-right:-6px;font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:4px}
 
-main{max-width:980px;margin:auto;padding:8px max(12px,env(safe-area-inset-right)) 190px max(12px,env(safe-area-inset-left))}
+main{max-width:980px;margin:auto;padding:8px max(12px,env(safe-area-inset-right)) 310px max(12px,env(safe-area-inset-left))}
 .month{display:flex;align-items:center;justify-content:space-between}
 .month h2{font-size:24px;font-weight:800;margin:0;font-variant-numeric:tabular-nums}
 .month small{font-size:14px;font-weight:600;color:var(--sub);margin-right:6px}
@@ -50,6 +50,7 @@ main{max-width:980px;margin:auto;padding:8px max(12px,env(safe-area-inset-right)
 .day.L b,.day.F b{background:var(--noon)}
 .day.D i,.day.F i{background:var(--night);color:#fff}
 .day.T i{background:var(--time);color:#fff;font-size:10.5px}
+.day:not(.T) i:has(br){font-size:10.5px}
 .day.today b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .day.off{background:none;cursor:default}
 .day.off b{color:#8f93ac;font-weight:500;background:none}
@@ -71,15 +72,26 @@ main{max-width:980px;margin:auto;padding:8px max(12px,env(safe-area-inset-right)
 .bar .info{display:flex;align-items:center;justify-content:space-between;min-height:40px;font-size:14px;font-weight:600}
 .bar .info button{height:40px;padding:0 10px;text-decoration:underline;text-underline-offset:4px;font-weight:600}
 .row{display:grid;gap:8px}
-.kinds{grid-template-columns:repeat(4,1fr)}
+.kinds{grid-template-columns:repeat(3,1fr)}
+.opts.L,.opts.F{grid-template-columns:repeat(3,1fr)}
+.opts.D{grid-template-columns:repeat(4,1fr)}
+.opts.D #other{grid-column:span 2}
 .done{grid-template-columns:1fr 2.4fr}
 .row button{height:54px;border-radius:10px;font-weight:800;font-size:15px;background:#fff;color:var(--ink)}
 .row button:active{transform:scale(.97)}
 .row button:disabled{opacity:.45;cursor:default}
-.kinds [data-k=L]{background:var(--noon)}
-.kinds [data-k=D]{background:#5361d6;color:#fff}
-.kinds [data-k=F]{background:linear-gradient(var(--noon) 50%,#5361d6 50%);color:#fff;font-size:17px;text-shadow:0 0 3px #10143d,0 0 3px #10143d,0 1px 5px #10143d}
-.kinds [data-k=T]{background:var(--time);color:#fff;font-size:14px}
+.kinds button{font-size:17px}
+.kinds [data-k=L],.opts.L button{background:var(--noon)}
+.kinds [data-k=D],.opts.D button{background:#5361d6;color:#fff}
+.kinds [data-k=F]{background:linear-gradient(var(--noon) 50%,#5361d6 50%);color:#fff;text-shadow:0 0 3px #10143d,0 0 3px #10143d,0 1px 5px #10143d}
+.opts.F button{background:#fff}
+.opts button{font-size:18px;line-height:1.2;font-variant-numeric:tabular-nums}
+.opts small{display:block;font-size:12px;font-weight:700}
+.opts button#other{background:none;color:#fff;font-size:14px;box-shadow:inset 0 0 0 2px #8d96dd}
+.bar .info #early{font-size:13px;font-weight:500}
+.leave{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin-bottom:8px;font-size:14px;font-weight:700}
+.leave input{width:100%;height:46px;border:0;border-radius:10px;background:#fff;color:var(--ink);padding:0 12px;font-size:20px;font-weight:700;-webkit-appearance:none;appearance:none}
+.leave button{height:44px;padding:0 6px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 .done .copy{background:var(--noon);font-size:17px}
 .done .save{background:none;color:#fff;box-shadow:inset 0 0 0 2px #8d96dd}
 .bar :focus-visible{outline-color:#fff}
@@ -95,7 +107,6 @@ dialog::backdrop{background:rgba(20,23,60,.55)}
 .sheet header button{height:44px;padding:0 8px;font-weight:600;color:var(--sub)}
 .f{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;font-weight:600}
 .f input[type=time]{width:150px;height:50px;border:1px solid #a9adc8;border-radius:8px;background:#fff;padding:0 12px;font-size:20px;font-weight:700;-webkit-appearance:none;appearance:none}
-.f input[type=checkbox]{width:26px;height:26px;accent-color:var(--time)}
 .err{color:#b3124a;font-size:14px;font-weight:600;margin:4px 0}
 .prev{font-size:14px;color:var(--sub);margin:4px 0 12px}.prev b{color:var(--ink);font-size:17px;margin-left:8px}
 .main{width:100%;height:54px;border-radius:10px;background:var(--time);color:#fff;font-weight:800;font-size:16px}
@@ -110,6 +121,7 @@ dialog::backdrop{background:rgba(20,23,60,.55)}
 .acts .dup{background:var(--night);color:#fff}
 .acts .del{background:none;color:#b3124a}
 
+@media(max-width:359px){.opts small{font-size:10.5px;letter-spacing:-.03em}.day.D i{font-size:9.5px;white-space:nowrap}.day.on::after{width:14px;height:14px;background-size:10px}}
 @media(min-width:800px){
   main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:40px;padding-top:16px}
   .day{height:68px}.day i{font-size:12.5px}.day.T i{font-size:11.5px}
@@ -153,10 +165,12 @@ dialog::backdrop{background:rgba(20,23,60,.55)}
 
 <div class="bar">
   <div id="barPick" hidden>
-    <div class="info"><span id="picked" aria-live="polite"></span><span><button type="button" id="erase">設定を消す</button><button type="button" id="unpick">選択を解除</button></span></div>
-    <div class="row kinds">
-      <button type="button" data-k="L">ランチ</button><button type="button" data-k="D">ディナー</button><button type="button" data-k="F">通し</button><button type="button" data-k="T">時間指定</button>
+    <div class="info"><span id="picked" aria-live="polite"></span><span><button type="button" id="erase">設定を消す</button><button type="button" id="unpick">選択を解除</button><button type="button" id="early">早上がり希望</button><button type="button" id="back">戻る</button></span></div>
+    <div class="row kinds" id="kinds">
+      <button type="button" data-k="L">ランチ</button><button type="button" data-k="D">ディナー</button><button type="button" data-k="F">通し</button>
     </div>
+    <div class="leave" id="leave"><label for="lt">上がり時間</label><input type="time" id="lt"><button type="button" id="noEarly">やめる</button></div>
+    <div class="row opts" id="opts"></div>
   </div>
   <div id="barDone">
     <div class="info"><span id="status"></span></div>
@@ -165,10 +179,8 @@ dialog::backdrop{background:rgba(20,23,60,.55)}
 </div>
 
 <dialog id="timeDlg" aria-labelledby="tt"><form class="sheet" id="timeForm" novalidate>
-  <header><h2 id="tt">時間指定</h2><button type="button" data-close>閉じる</button></header>
-  <label class="f">開始<input type="time" id="ts"></label>
-  <label class="f">終了時刻も決める<input type="checkbox" id="useEnd"></label>
-  <label class="f" id="endRow">終了<input type="time" id="te"></label>
+  <header><h2 id="tt">出勤時間変更</h2><button type="button" data-close>閉じる</button></header>
+  <label class="f">出勤時刻<input type="time" id="ts"></label>
   <p class="err" id="terr" role="alert" hidden></p>
   <p class="prev">文章での表示<b id="tprev"></b></p>
   <button class="main" id="tok"></button>
@@ -186,6 +198,9 @@ dialog::backdrop{background:rgba(20,23,60,.55)}
 {
 const $ = id => document.getElementById(id);
 const WD = '日月火水木金土', KEY = 'shift-kibou-v1', TOKEN = '{期間}';
+/* 区分ごとの出勤時間ボタン。先頭が通常の時間で、区分名だけで提出する */
+const OPT = {L:['10:00','11:00'], F:['10:00','11:00'], D:['17:00','17:30','18:00','18:30','19:00','19:30']};
+const LEAVE = {L:'14:00', D:'21:00', F:'21:00'}; // 早上がりの時刻欄に最初に入れておく値
 const NAME = {L:'ランチ', D:'ディナー', F:'通し'};
 
 /* ---------- 日付（UTC基準で計算し、時差によるずれを防ぐ） ---------- */
@@ -213,15 +228,19 @@ const label = p => {
 
 /* ---------- 保存データ ---------- */
 let storageOK = true, S;
-const fresh = () => ({entries:{}, period:upcoming(), greet:'お疲れ様です', head:TOKEN+'シフト希望です', close:'お願いします', hist:[], time:{s:'18:00',e:'22:00',end:false}});
+const fresh = () => ({entries:{}, period:upcoming(), greet:'お疲れ様です', head:TOKEN+'シフト希望です', close:'お願いします', hist:[], time:{s:'18:00'}});
 try { S = {...fresh(), ...JSON.parse(localStorage.getItem(KEY)||'{}')}; } catch { S = fresh(); }
 if (S.period.end < today()) S.period = upcoming();
-let view = parts(S.period.start).slice(0,2), pick = new Set(), undo = null, timer;
+let view = parts(S.period.start).slice(0,2), pick = new Set(), step = '', early = false, undo = null, timer;
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); storageOK = true; } catch { storageOK = false; } };
 
 /* ---------- 文章 ---------- */
 const hm = t => t.replace(/^0/,'');
-const kindText = e => e.t==='T' ? `${hm(e.s)}-${e.e ? hm(e.e) : '〇'}` : NAME[e.t];
+const kindText = e => e.t==='T' ? `${hm(e.s)}-${e.e ? hm(e.e) : '〇'}` : NAME[e.t] + (e.s ? `${hm(e.s)}-${e.e ? hm(e.e) : ''}` : '');
+const entry = (k,s,e='') => { // 区分・出勤・退勤から登録内容を作る
+  if (s===OPT[k][0] && !e) return {t:k};
+  return k==='D' ? {t:'T',s,e} : {t:k,s,e};
+};
 const within = (p,entries) => Object.keys(entries).filter(k => k>=p.start && k<=p.end).sort();
 const headText = () => S.head.replaceAll(TOKEN, label(S.period));
 const lineText = (p,entries) => {
@@ -244,7 +263,7 @@ function draw() {
   for (let d=1; d<=lastDay(y,m); d++) {
     const k = key(y,m,d), e = S.entries[k], w = wday(k), off = k<p.start || k>p.end, on = pick.has(k);
     const cls = ['day', e?.t, off&&'off', on&&'on', w===0&&'sun', w===6&&'sat', k===now&&'today'].filter(Boolean).join(' ');
-    const cell = !e ? '' : e.t==='T' ? `<span>${hm(e.s)}${e.e ? '<br>-'+hm(e.e) : '-'}</span>` : NAME[e.t];
+    const cell = !e ? '' : e.e ? `<span>${hm(e.s)}<br>-${hm(e.e)}</span>` : e.t==='T' ? hm(e.s)+'-' : e.s ? `<span>${NAME[e.t]}<br>${hm(e.s)}-</span>` : NAME[e.t];
     h += `<button type="button" class="${cls}" data-d="${k}" aria-pressed="${on}" ${off?'aria-disabled="true"':''} aria-label="${m}月${d}日 ${WD[w]}曜日 ${e?kindText(e):'未設定'}"><b>${d}</b><i>${cell}</i></button>`;
   }
   $('cal').innerHTML = h;
@@ -258,8 +277,12 @@ function draw() {
   $('lines').textContent = n ? lineText(p,S.entries) : 'カレンダーで日付を選ぶとここに並びます';
   $('lines').className = n ? '' : 'none';
   $('barPick').hidden = !pick.size; $('barDone').hidden = !!pick.size;
-  $('picked').textContent = `${pick.size}日を選択中`;
-  $('erase').hidden = ![...pick].some(k => S.entries[k]);
+  if (!pick.size) step = '';
+  $('picked').textContent = step ? `${NAME[step]}の出勤時間` : `${pick.size}日を選択中`;
+  $('kinds').hidden = !!step; $('opts').hidden = !step; $('leave').hidden = !step || !early;
+  $('unpick').hidden = !!step; $('back').hidden = !step; $('early').hidden = !step || early;
+  if (step) drawOpts();
+  $('erase').hidden = !!step || ![...pick].some(k => S.entries[k]);
   $('status').textContent = n ? `${label(p)} ${n}日分を入力済み` : `${label(p)} 入りたい日をタップ`;
   $('copy').disabled = $('save').disabled = !n;
 }
@@ -268,6 +291,7 @@ function toast(text, back) {
   const t = $('toast'); clearTimeout(timer);
   t.firstElementChild.textContent = text; undo = back||null; t.lastElementChild.hidden = !back;
   (document.querySelector('dialog[open]')||document.body).append(t); // dialogの上にも出す
+  t.style.bottom = document.querySelector('.bar').offsetHeight + 12 + 'px';
   t.hidden = false; timer = setTimeout(() => t.hidden = true, back ? 7000 : 3000);
 }
 const keep = () => { const s = JSON.stringify(S), v = [...view]; return () => { S = JSON.parse(s); view = v; pick.clear(); commit(); drawHist(); }; };
@@ -304,25 +328,47 @@ const apply = e => {
   pick.forEach(k => S.entries[k] = {...e}); pick.clear(); commit();
   toast(`${n}日を${kindText(e)}にしました`, back);
 };
-document.querySelector('.kinds').onclick = ev => {
-  const k = ev.target.dataset.k; if (!k) return;
-  if (k!=='T') return apply({t:k});
-  const cur = [...pick].sort().map(d => S.entries[d]).find(e => e?.t==='T');
-  $('ts').value = cur?.s || S.time.s; $('te').value = cur?.e || S.time.e; $('useEnd').checked = cur ? !!cur.e : S.time.end;
+const current = k => [...pick].sort().map(d => S.entries[d]).find(e => e && (e.t===k || k==='D' && e.t==='T'));
+const leave = () => early ? $('lt').value : '';
+const problem = s => {
+  const e = leave();
+  if (!s) return '出勤時刻を入力してください';
+  if (early && !e) return '上がり時間を入力してください';
+  return early && (e===s || e<s && e>='05:00') ? '上がり時間は出勤より後にしてください' : ''; // 0時〜4時台は翌日とみなす
+};
+function drawOpts() { // ボタンの下の小さい文字は、提出される文章
+  const bad = early && !$('lt').value;
+  $('opts').className = 'row opts '+step;
+  $('opts').innerHTML = OPT[step].map((t,i) => `<button type="button" data-s="${t}" aria-label="${t}出勤">${t}${!bad && (early || step!=='D' || !i) ? `<small>${kindText(entry(step,t,leave()))}</small>` : ''}</button>`).join('')
+    + '<button type="button" id="other">出勤時間変更</button>';
+}
+$('kinds').onclick = ev => {
+  step = ev.target.dataset.k || ''; if (!step) return;
+  const c = current(step); early = !!c?.e; $('lt').value = c?.e || LEAVE[step];
+  draw(); $('back').focus({preventScroll:true});
+};
+$('back').onclick = () => { step = ''; draw(); };
+$('early').onclick = () => { early = true; draw(); };
+$('noEarly').onclick = () => { early = false; draw(); };
+$('lt').oninput = drawOpts;
+$('opts').onclick = ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  const s = b.dataset.s;
+  if (s) { const bad = problem(s); return bad ? toast(bad) : apply(entry(step,s,leave())); }
+  $('ts').value = current(step)?.s || (step==='D' ? S.time.s : '10:30');
   $('tok').textContent = `${pick.size}日に設定`; timeView(); $('timeDlg').showModal();
 };
-const timeVal = () => ({t:'T', s:$('ts').value, e:$('useEnd').checked ? $('te').value : ''});
 function timeView() {
-  $('endRow').hidden = !$('useEnd').checked; $('terr').hidden = true;
-  const v = timeVal(); $('tprev').textContent = v.s ? kindText(v) : '';
+  const s = $('ts').value; $('terr').hidden = true;
+  $('tprev').textContent = s ? kindText(entry(step,s,leave())) : '';
 }
 $('timeForm').oninput = timeView;
 $('timeForm').onsubmit = ev => {
   ev.preventDefault();
-  const v = timeVal(), bad = !v.s ? '開始時刻を入力してください' : $('useEnd').checked && !v.e ? '終了時刻を入力してください' : v.s===v.e ? '開始と終了が同じ時刻です' : '';
+  const s = $('ts').value, bad = problem(s), k = step;
   if (bad) { $('terr').textContent = bad; $('terr').hidden = false; return; }
-  $('timeDlg').close(); apply(v);
-  S.time = {s:v.s, e:v.e||S.time.e, end:!!v.e}; store();
+  $('timeDlg').close(); apply(entry(k,s,leave()));
+  if (k==='D') { S.time = {s}; store(); }
 };
 $('unpick').onclick = () => { pick.clear(); draw(); };
 $('erase').onclick = () => { const back = keep(); let n = 0; pick.forEach(k => { if (S.entries[k]) { delete S.entries[k]; n++; } }); pick.clear(); commit(); toast(`${n}日の設定を消しました`, back); };
