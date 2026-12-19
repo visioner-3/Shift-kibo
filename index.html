@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>シフト希望メーカー</title>
-<meta name="claude:search" content="カレンダーで日付を選び、ランチ・ディナー・通し・時間指定を設定すると、シフト希望の文章ができるアプリ。文章はワンタップでコピーでき、過去のシフトの保存と複製もできる。黄色と紺色の月間カレンダー。">
+<meta name="claude:search" content="カレンダーで日付を選び、ランチ・ディナー・通し・休みや出勤時間を設定すると、シフト希望の文章ができるアプリ。文章はワンタップでコピーでき、過去のシフトの保存と複製もできる。黄色と紺色の月間カレンダー。">
 <meta name="description" content="カレンダーで日付を選ぶだけでシフト希望の文章を作成">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#ffc83d">
@@ -51,6 +51,8 @@ main{max-width:980px;margin:auto;padding:8px max(12px,env(safe-area-inset-right)
 .day.D i,.day.F i{background:var(--night);color:#fff}
 .day.T i{background:var(--time);color:#fff;font-size:10.5px}
 .day:not(.T) i:has(br){font-size:10.5px}
+.day.X{background:#d5d8e6}.day.X.off{background:none}
+.day.X i{font-size:17px;color:#4a4e6b}
 .day.today b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .day.off{background:none;cursor:default}
 .day.off b{color:#8f93ac;font-weight:500;background:none}
@@ -72,7 +74,7 @@ main{max-width:980px;margin:auto;padding:8px max(12px,env(safe-area-inset-right)
 .bar .info{display:flex;align-items:center;justify-content:space-between;min-height:40px;font-size:14px;font-weight:600}
 .bar .info button{height:40px;padding:0 10px;text-decoration:underline;text-underline-offset:4px;font-weight:600}
 .row{display:grid;gap:8px}
-.kinds{grid-template-columns:repeat(3,1fr)}
+.kinds{grid-template-columns:1fr 1.1fr 1fr .8fr}
 .opts.L,.opts.F{grid-template-columns:repeat(3,1fr)}
 .opts.D{grid-template-columns:repeat(4,1fr)}
 .opts.D #other{grid-column:span 2}
@@ -85,6 +87,7 @@ main{max-width:980px;margin:auto;padding:8px max(12px,env(safe-area-inset-right)
 .kinds [data-k=D],.opts.D button{background:#5361d6;color:#fff}
 .kinds [data-k=F]{background:linear-gradient(var(--noon) 50%,#5361d6 50%);color:#fff;text-shadow:0 0 3px #10143d,0 0 3px #10143d,0 1px 5px #10143d}
 .opts.F button{background:#fff}
+.kinds [data-k=X]{background:#d5d8e6}
 .opts button{font-size:18px;line-height:1.2;font-variant-numeric:tabular-nums}
 .opts small{display:block;font-size:12px;font-weight:700}
 .opts button#other{background:none;color:#fff;font-size:14px;box-shadow:inset 0 0 0 2px #8d96dd}
@@ -121,7 +124,7 @@ dialog::backdrop{background:rgba(20,23,60,.55)}
 .acts .dup{background:var(--night);color:#fff}
 .acts .del{background:none;color:#b3124a}
 
-@media(max-width:359px){.opts small{font-size:10.5px;letter-spacing:-.03em}.day.D i{font-size:9.5px;white-space:nowrap}.day.on::after{width:14px;height:14px;background-size:10px}}
+@media(max-width:359px){.kinds button{font-size:15px}.opts small{font-size:10.5px;letter-spacing:-.03em}.day.D i{font-size:9.5px;white-space:nowrap}.day.on::after{width:14px;height:14px;background-size:10px}}
 @media(min-width:800px){
   main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:40px;padding-top:16px}
   .day{height:68px}.day i{font-size:12.5px}.day.T i{font-size:11.5px}
@@ -167,7 +170,7 @@ dialog::backdrop{background:rgba(20,23,60,.55)}
   <div id="barPick" hidden>
     <div class="info"><span id="picked" aria-live="polite"></span><span><button type="button" id="erase">設定を消す</button><button type="button" id="unpick">選択を解除</button><button type="button" id="early">早上がり希望</button><button type="button" id="back">戻る</button></span></div>
     <div class="row kinds" id="kinds">
-      <button type="button" data-k="L">ランチ</button><button type="button" data-k="D">ディナー</button><button type="button" data-k="F">通し</button>
+      <button type="button" data-k="L">ランチ</button><button type="button" data-k="D">ディナー</button><button type="button" data-k="F">通し</button><button type="button" data-k="X">休み</button>
     </div>
     <div class="leave" id="leave"><label for="lt">上がり時間</label><input type="time" id="lt"><button type="button" id="noEarly">やめる</button></div>
     <div class="row opts" id="opts"></div>
@@ -201,7 +204,7 @@ const WD = '日月火水木金土', KEY = 'shift-kibou-v1', TOKEN = '{期間}';
 /* 区分ごとの出勤時間ボタン。先頭が通常の時間で、区分名だけで提出する */
 const OPT = {L:['10:00','11:00'], F:['10:00','11:00'], D:['17:00','17:30','18:00','18:30','19:00','19:30']};
 const LEAVE = {L:'14:00', D:'21:00', F:'21:00'}; // 早上がりの時刻欄に最初に入れておく値
-const NAME = {L:'ランチ', D:'ディナー', F:'通し'};
+const NAME = {L:'ランチ', D:'ディナー', F:'通し', X:'✕'};
 
 /* ---------- 日付（UTC基準で計算し、時差によるずれを防ぐ） ---------- */
 const pad = n => String(n).padStart(2,'0');
@@ -243,9 +246,18 @@ const entry = (k,s,e='') => { // 区分・出勤・退勤から登録内容を�
 };
 const within = (p,entries) => Object.keys(entries).filter(k => k>=p.start && k<=p.end).sort();
 const headText = () => S.head.replaceAll(TOKEN, label(S.period));
+/* 縦をそろえる：全角の数字とスペースはどの端末でも同じ幅なので、日付の桁はすべて全角で埋める */
+const wide = (n,len) => String(n).padStart(len,'\u3000').replace(/\d/g, c => String.fromCharCode(c.charCodeAt(0)+0xFEE0));
 const lineText = (p,entries) => {
-  const multi = p.start.slice(0,7) !== p.end.slice(0,7); // 月をまたぐ期間では月も付ける
-  return within(p,entries).map(k => { const [,m,d] = parts(k); return `${multi?m+'月':''}${d}日(${WD[wday(k)]})${kindText(entries[k])}`; }).join('\n');
+  const keys = within(p,entries), multi = p.start.slice(0,7) !== p.end.slice(0,7); // 月をまたぐ期間では月も付ける
+  const len = i => Math.max(0, ...keys.map(k => String(parts(k)[i]).length)), ml = len(1), dl = len(2);
+  const lunchTime = keys.some(k => entries[k].t==='L' && entries[k].s);
+  return keys.map(k => {
+    const [,m,d] = parts(k), e = entries[k];
+    let t = kindText(e);
+    if (e.t!=='T' && e.s) t = NAME[e.t] + (e.t==='F' && lunchTime ? '\u3000' : '') + ' ' + t.slice(NAME[e.t].length); // ランチと通しの時刻をそろえる
+    return `${multi ? wide(m,ml)+'月' : ''}${wide(d,dl)}日(${WD[wday(k)]}) ${t}`;
+  }).join('\n');
 };
 const compose = r => [r.greet,r.head,r.close].filter(t => t.trim()).join('\n') + '\n\n' + lineText(r,r.entries);
 const snapshot = () => ({id:S.period.start+'_'+S.period.end, ...S.period, greet:S.greet, head:headText(), close:S.close,
@@ -264,7 +276,7 @@ function draw() {
     const k = key(y,m,d), e = S.entries[k], w = wday(k), off = k<p.start || k>p.end, on = pick.has(k);
     const cls = ['day', e?.t, off&&'off', on&&'on', w===0&&'sun', w===6&&'sat', k===now&&'today'].filter(Boolean).join(' ');
     const cell = !e ? '' : e.e ? `<span>${hm(e.s)}<br>-${hm(e.e)}</span>` : e.t==='T' ? hm(e.s)+'-' : e.s ? `<span>${NAME[e.t]}<br>${hm(e.s)}-</span>` : NAME[e.t];
-    h += `<button type="button" class="${cls}" data-d="${k}" aria-pressed="${on}" ${off?'aria-disabled="true"':''} aria-label="${m}月${d}日 ${WD[w]}曜日 ${e?kindText(e):'未設定'}"><b>${d}</b><i>${cell}</i></button>`;
+    h += `<button type="button" class="${cls}" data-d="${k}" aria-pressed="${on}" ${off?'aria-disabled="true"':''} aria-label="${m}月${d}日 ${WD[w]}曜日 ${!e ? '未設定' : e.t==='X' ? '休み希望' : kindText(e)}"><b>${d}</b><i>${cell}</i></button>`;
   }
   $('cal').innerHTML = h;
   if (focus) document.querySelector(`[data-d="${focus}"]`)?.focus({preventScroll:true});
@@ -326,7 +338,7 @@ $('from').onchange = $('to').onchange = ev => {
 const apply = e => {
   const back = keep(), n = pick.size;
   pick.forEach(k => S.entries[k] = {...e}); pick.clear(); commit();
-  toast(`${n}日を${kindText(e)}にしました`, back);
+  toast(`${n}日を${e.t==='X' ? '休み希望' : kindText(e)}にしました`, back);
 };
 const current = k => [...pick].sort().map(d => S.entries[d]).find(e => e && (e.t===k || k==='D' && e.t==='T'));
 const leave = () => early ? $('lt').value : '';
@@ -343,7 +355,9 @@ function drawOpts() { // ボタンの下の小さい文字は、提出される�
     + '<button type="button" id="other">出勤時間変更</button>';
 }
 $('kinds').onclick = ev => {
-  step = ev.target.dataset.k || ''; if (!step) return;
+  const k = ev.target.dataset.k; if (!k) return;
+  if (k==='X') return apply({t:'X'}); // 休みは時間を選ばずに決定
+  step = k;
   const c = current(step); early = !!c?.e; $('lt').value = c?.e || LEAVE[step];
   draw(); $('back').focus({preventScroll:true});
 };
